@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Review-uri - Admin</title>
+  <link rel="stylesheet" href="../style.css"/>
+  <style>
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{border-bottom:1px solid rgba(255,255,255,.10);padding:10px;text-align:left;vertical-align:top}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+    input,select,textarea{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff}
+    .btn2{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+    .btn2.primary{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.18);font-weight:700}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);font-size:14px}
+    .card2{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+  </style>
+</head>
+<body>
+<header class="site-title"><h1>Dvinart – Admin</h1></header>
+<nav class="main-nav"><div class="nav-inner"><ul>
+<li><a href="index.html">Dashboard</a></li>
+<li><a href="orders.html">Comenzi</a></li>
+<li><a href="products.html">Produse</a></li>
+<li><a href="reviews.html"><strong>Review-uri</strong></a></li>
+<li><a href="blog.html">Blog</a></li>
+<li><a href="config.html">Categorii & Tehnici</a></li>
+<li><a href="fx.html">Monede (FX)</a></li>
+<li><a href="../index.html">Site</a></li>
+</ul></div></nav>
+
+<main class="container">
+  <h2>Moderare review-uri</h2>
+  <div class="card2">
+    <div class="controls">
+      <input id="q" placeholder="Caută produs / email"/>
+      <select id="approval">
+        <option value="">Toate</option>
+        <option value="approved">Aprobate</option>
+        <option value="pending">În așteptare</option>
+      </select>
+      <button class="btn2 primary" id="reload">Reîncarcă</button>
+      <span id="msg" class="pill"></span>
+    </div>
+    <div style="overflow:auto">
+      <table class="table" id="tbl">
+        <thead><tr><th>ID</th><th>Produs</th><th>Client</th><th>Rating</th><th>Review</th><th>Stare</th><th>Acțiuni</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin-auth.js"></script>
+<script>
+const tbody=document.querySelector("#tbl tbody");
+const msg=document.getElementById("msg");
+let rows=[];
+
+function stars(n){ let s=""; for(let i=1;i<=5;i++) s+=i<=Number(n)?"★":"☆"; return s; }
+
+async function load(){
+  rows = await DVINART_API.req("/api/admin/reviews");
+  render();
+}
+function render(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const approval=document.getElementById("approval").value;
+  const filtered = rows.filter(r=>{
+    const okQ = !q || (r.product_key||"").toLowerCase().includes(q) || (r.user_email||"").toLowerCase().includes(q);
+    const okA = !approval || (approval==="approved" ? r.is_approved : !r.is_approved);
+    return okQ && okA;
+  });
+  tbody.innerHTML="";
+  filtered.forEach(r=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td><span class="pill">#${r.id}</span></td>
+      <td>${r.product_key}</td>
+      <td><div>${r.user_name||""}</div><div style="opacity:.8">${r.user_email}</div></td>
+      <td>
+        <select data-rate="${r.id}">
+          ${[1,2,3,4,5].map(x=>`<option value="${x}" ${Number(r.rating)===x?"selected":""}>${x}</option>`).join("")}
+        </select>
+        <div style="color:#D4AF37;margin-top:4px">${stars(r.rating)}</div>
+      </td>
+      <td><textarea data-text="${r.id}" style="min-width:260px;min-height:80px">${r.review_text||""}</textarea></td>
+      <td>
+        <label class="pill"><input data-approved="${r.id}" type="checkbox" ${r.is_approved?"checked":""}/> aprobat</label>
+      </td>
+      <td>
+        <button class="btn2 primary" data-save="${r.id}">Salvează</button>
+        <button class="btn2" data-del="${r.id}">Șterge</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  msg.textContent = `Total: ${filtered.length}`;
+}
+reload.onclick=load;
+q.oninput=render;
+approval.onchange=render;
+
+tbody.addEventListener("click", async (e)=>{
+  const save=e.target.closest("button[data-save]");
+  const del=e.target.closest("button[data-del]");
+  if(save){
+    const id=save.getAttribute("data-save");
+    const rating = Number(tbody.querySelector(`[data-rate="${id}"]`).value);
+    const review_text = tbody.querySelector(`[data-text="${id}"]`).value;
+    const is_approved = tbody.querySelector(`[data-approved="${id}"]`).checked;
+    msg.textContent="Salvez...";
+    try{
+      await DVINART_API.req(`/api/admin/reviews/${id}`,{
+        method:"PATCH",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({rating, review_text, is_approved})
+      });
+      msg.textContent="Salvat";
+      await load();
+    }catch(err){ msg.textContent = err.message || "Eroare"; }
+  }
+  if(del){
+    const id=del.getAttribute("data-del");
+    if(!confirm("Ștergi review-ul?")) return;
+    await DVINART_API.req(`/api/admin/reviews/${id}`,{method:"DELETE"});
+    await load();
+  }
+});
+load();
+</script>
+</body>
+</html>

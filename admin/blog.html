@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Blog – Admin</title><link rel="stylesheet" href="../style.css"/>
+<style>
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{border-bottom:1px solid rgba(255,255,255,.10);padding:10px;vertical-align:top}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,textarea{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff}
+textarea{width:100%;min-height:200px}
+.btn2{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.btn2.primary{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.18);font-weight:700}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);font-size:14px}
+.card2{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+</style></head>
+<body>
+<header class="site-title"><h1>Dvinart – Admin</h1></header>
+<nav class="main-nav"><div class="nav-inner"><ul>
+<li><a href="index.html">Dashboard</a></li>
+<li><a href="orders.html">Comenzi</a></li>
+<li><a href="products.html">Produse</a></li>
+<li><a href="reviews.html">Review-uri</a></li>
+<li><a href="blog.html"><strong>Blog</strong></a></li>
+<li><a href="config.html">Categorii & Tehnici</a></li>
+<li><a href="fx.html">Monede (FX)</a></li>
+<li><a href="../index.html">Site</a></li>
+</ul></div></nav>
+
+<main class="container">
+  <h2>Blog</h2>
+
+  <div class="card2">
+    <div class="controls">
+      <input id="id" placeholder="id (pentru edit)" style="max-width:110px"/>
+      <input id="slug" placeholder="slug"/>
+      <input id="title" placeholder="Titlu" style="flex:2"/>
+      <label class="pill"><input id="pub" type="checkbox"/> publicat</label>
+    </div>
+    <textarea id="content" placeholder="Conținut (Markdown)"></textarea>
+    <div class="controls">
+      <button class="btn2 primary" id="save">Salvează (create/update)</button>
+      <button class="btn2" id="clear">Curăță</button>
+      <button class="btn2" id="reload">Reîncarcă</button>
+      <span id="msg" class="pill"></span>
+    </div>
+  </div>
+
+  <div class="card2" style="margin-top:14px;overflow:auto">
+    <table class="table" id="tbl">
+      <thead><tr><th>ID</th><th>Slug</th><th>Titlu</th><th>Publicat</th><th>Creat</th><th>Acțiuni</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin-auth.js"></script>
+<script>
+const tbody=document.querySelector("#tbl tbody");
+const msg=document.getElementById("msg");
+
+async function load(){
+  const posts = await DVINART_API.req("/api/admin/blog");
+  tbody.innerHTML="";
+  posts.forEach(p=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td><span class="pill">${p.id}</span></td>
+      <td>${p.slug}</td>
+      <td>${p.title}</td>
+      <td>${p.is_published ? "DA":"NU"}</td>
+      <td style="opacity:.85">${new Date(p.created_at).toLocaleString()}</td>
+      <td>
+        <button class="btn2" data-edit="${p.id}">Editează</button>
+        <button class="btn2" data-del="${p.id}">Șterge</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+tbody.addEventListener("click", async (e)=>{
+  const ed=e.target.closest("button[data-edit]");
+  const del=e.target.closest("button[data-del]");
+  if(ed){
+    const id=Number(ed.getAttribute("data-edit"));
+    const posts = await DVINART_API.req("/api/admin/blog");
+    const p = posts.find(x=>x.id===id);
+    if(!p) return;
+    document.getElementById("id").value=p.id;
+    document.getElementById("slug").value=p.slug;
+    document.getElementById("title").value=p.title;
+    document.getElementById("pub").checked=!!p.is_published;
+    document.getElementById("content").value=p.content_md;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  if(del){
+    const id=Number(del.getAttribute("data-del"));
+    if(!confirm("Ștergi postarea?")) return;
+    await DVINART_API.req("/api/admin/blog/"+id,{method:"DELETE"});
+    await load();
+  }
+});
+
+document.getElementById("save").onclick = async ()=>{
+  msg.textContent="...";
+  const id=document.getElementById("id").value.trim();
+  const slug=document.getElementById("slug").value.trim();
+  const title=document.getElementById("title").value.trim();
+  const content_md=document.getElementById("content").value;
+  const is_published=document.getElementById("pub").checked;
+  if(!slug||!title||!content_md.trim()) return alert("Completează slug+titlu+conținut");
+  if(!id){
+    await DVINART_API.req("/api/admin/blog",{method:"POST",headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({slug,title,content_md,is_published})});
+  }else{
+    await DVINART_API.req("/api/admin/blog/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({slug,title,content_md,is_published})});
+  }
+  msg.textContent="OK";
+  await load();
+};
+
+document.getElementById("clear").onclick=()=>{
+  ["id","slug","title","content"].forEach(x=>document.getElementById(x).value="");
+  document.getElementById("pub").checked=false;
+};
+document.getElementById("reload").onclick=load;
+load();
+</script>
+</body></html>

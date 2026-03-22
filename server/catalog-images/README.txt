@@ -1,0 +1,1 @@
+Copiază aici imaginile din catalog (aceeași structură ca public/images/...).

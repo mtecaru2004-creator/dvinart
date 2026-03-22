@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Produse – Admin</title><link rel="stylesheet" href="../style.css"/>
+<style>
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{border-bottom:1px solid rgba(255,255,255,.10);padding:10px;text-align:left;vertical-align:top}
+.table th{opacity:.9}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);font-size:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,select,textarea{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff}
+textarea{min-height:180px;width:100%}
+.btn2{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.btn2.primary{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.18);font-weight:700}
+.card2{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+</style>
+</head>
+<body>
+<header class="site-title"><h1>Dvinart – Admin</h1></header>
+<nav class="main-nav"><div class="nav-inner"><ul>
+<li><a href="index.html">Dashboard</a></li>
+<li><a href="orders.html">Comenzi</a></li>
+<li><a href="products.html">Produse</a></li>
+<li><a href="reviews.html">Review-uri</a></li>
+<li><a href="blog.html">Blog</a></li>
+<li><a href="config.html">Categorii & Tehnici</a></li>
+<li><a href="fx.html">Monede (FX)</a></li>
+<li><a href="../index.html">Site</a></li>
+</ul></div></nav>
+<main class="container">
+<h2>Produse</h2>
+
+<div class="card2">
+  <h3>Adaugă produs</h3>
+  <div class="controls">
+    <input id="slug" placeholder="slug (ex: sf_andrei)"/>
+    <input id="title" placeholder="Titlu (ex: Sfântul Andrei)"/>
+    <input id="category" placeholder="Category slug (ex: sfinti)"/>
+    <input id="price" placeholder="Preț (RON) ex: 350" />
+  </div>
+  <div class="controls">
+    <input id="image" type="file" accept="image/*"/>
+    <button class="btn2" id="upload">Upload imagine</button>
+    <input id="image_path" placeholder="image_path (auto după upload sau manual)"/>
+    <button class="btn2 primary" id="add">Adaugă</button>
+    <span id="msg" class="pill"></span>
+  </div>
+</div>
+
+<div class="card2" style="margin-top:14px">
+  <div class="controls">
+    <input id="q" placeholder="Caută (titlu/slug)"/>
+    <button class="btn2 primary" id="reload">Reîncarcă</button>
+  </div>
+  <div style="overflow:auto">
+    <table class="table" id="tbl">
+      <thead><tr>
+        <th>Imagine</th><th>Slug</th><th>Titlu</th><th>Categorie</th><th>Preț</th><th>Active</th><th>Salvează</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+<p style="opacity:.85;margin-top:10px">Upload-ul salvează imaginea pe API la <code>/uploads/...</code>. Poți pune și imagini din <code>dvinart.com/images/...</code> manual.</p>
+
+</main>
+<script src="../js/api.js"></script>
+<script src="../js/admin-auth.js"></script>
+<script>
+
+const tbody=document.querySelector("#tbl tbody");
+const msg=document.getElementById("msg");
+
+async function uploadImage(){
+  const f = document.getElementById("image").files[0];
+  if(!f) return alert("Alege o imagine");
+  msg.textContent="Urc...";
+  const fd = new FormData();
+  fd.append("image", f);
+  const r = await fetch(window.DVINART_API.base + "/api/uploads", {method:"POST", body: fd, credentials:"include"});
+  const data = await r.json();
+  if(!r.ok) throw new Error(data.error||"Upload failed");
+  document.getElementById("image_path").value = window.DVINART_API.base + data.publicUrl;
+  msg.textContent="Upload OK";
+}
+
+async function addProduct(){
+  msg.textContent="...";
+  const slug=document.getElementById("slug").value.trim();
+  const title=document.getElementById("title").value.trim();
+  const category=document.getElementById("category").value.trim();
+  const price = Number(document.getElementById("price").value.trim()||"0");
+  const price_cents = Math.round(price*100);
+  const image_path=document.getElementById("image_path").value.trim()||null;
+  if(!slug||!title||!category||!price_cents) return alert("Completează slug+titlu+category+preț");
+  await window.DVINART_API.req("/api/admin/products",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({slug,title,category,price_cents,image_path})
+  });
+  document.getElementById("slug").value="";
+  document.getElementById("title").value="";
+  document.getElementById("category").value="";
+  document.getElementById("price").value="";
+  document.getElementById("image_path").value="";
+  msg.textContent="Adăugat";
+  await load();
+}
+
+async function load(){
+  const data = await window.DVINART_API.req("/api/admin/products");
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const filtered = data.filter(p=>!q || (p.title||"").toLowerCase().includes(q) || (p.slug||"").toLowerCase().includes(q));
+  tbody.innerHTML="";
+  for(const p of filtered){
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td>${p.image_path ? `<img src="${p.image_path}" style="width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.12)"/>` : `<span class="pill">—</span>`}</td>
+      <td><input data-f="slug" value="${p.slug}"/></td>
+      <td><input data-f="title" value="${p.title}"/></td>
+      <td><input data-f="category" value="${p.category}"/></td>
+      <td><input data-f="price" value="${(p.price_cents/100).toFixed(2)}"/></td>
+      <td style="text-align:center"><input data-f="active" type="checkbox" ${p.is_active?"checked":""}/></td>
+      <td><button class="btn2 primary" data-save="${p.id}">Salvează</button></td>
+    `;
+    // allow edit image_path via prompt
+    tr.querySelector("img")?.addEventListener("click", ()=>{
+      const url = prompt("Image URL (image_path)", p.image_path||"");
+      if(url!=null){ p.image_path=url; }
+    });
+    tbody.appendChild(tr);
+  }
+}
+
+document.getElementById("upload").onclick = ()=> uploadImage().catch(e=>msg.textContent=e.message);
+document.getElementById("add").onclick = ()=> addProduct().catch(e=>msg.textContent=e.message);
+document.getElementById("reload").onclick = load;
+document.getElementById("q").addEventListener("input", load);
+
+tbody.addEventListener("click", async (e)=>{
+  const btn = e.target.closest("button[data-save]");
+  if(!btn) return;
+  const id = btn.getAttribute("data-save");
+  const tr = btn.closest("tr");
+  const inputs = tr.querySelectorAll("input");
+  let slug,title,category,price,active;
+  inputs.forEach(i=>{
+    const f=i.getAttribute("data-f");
+    if(f==="slug") slug=i.value.trim();
+    if(f==="title") title=i.value.trim();
+    if(f==="category") category=i.value.trim();
+    if(f==="price") price=i.value.trim();
+    if(f==="active") active=i.checked;
+  });
+  const price_cents = Math.round(Number(price||"0")*100);
+  const image_path = prompt("Image URL (image_path)", "") || undefined;
+  try{
+    await window.DVINART_API.req(`/api/admin/products/${id}`,{
+      method:"PATCH",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({slug,title,category,price_cents,is_active:active, ...(image_path?{image_path}:{} )})
+    });
+    msg.textContent="Salvat";
+    await load();
+  }catch(err){
+    msg.textContent=err.message||"Eroare";
+  }
+});
+
+load();
+
+</script>
+</body></html>

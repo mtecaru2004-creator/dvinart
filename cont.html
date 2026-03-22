@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cont - Dvinart</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="category-bar">
+    <a href="index.html" data-i18n="nav.home">Acasă</a>
+    <a href="sfinti.html" data-i18n="nav.saints">Sfinți</a>
+    <a href="maica_domnului.html" data-i18n="nav.theotokos">Maica Domnului</a>
+    <a href="hristos.html" data-i18n="nav.christ">Iisus Hristos</a>
+    <a href="praznice.html" data-i18n="nav.feasts">Praznice</a>
+    <a href="scene_biblice.html" data-i18n="nav.biblical">Scene Biblice</a>
+    <a href="cerere_icoana.html" data-i18n="nav.request">Cerere Icoană</a>
+    <a href="Despre.html" data-i18n="nav.about">Despre</a>
+    <a href="blog.html" data-i18n="nav.blog">Blog</a>
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+  </div>
+
+  <div class="video-background">
+    <video autoplay muted loop playsinline>
+      <source src="video/background.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+  </div>
+
+  <main class="page-wrap">
+    <div class="glass-card">
+      <h2>Cont</h2>
+      
+<div id="state"></div>
+<div id="orders"></div>
+<div id="reviewsBox"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+  <button class="btn" id="logout">Logout</button>
+  <a class="btn" style="text-decoration:none" href="checkout.html">Coș / Checkout</a>
+</div>
+<script>
+(async ()=>{
+  const state=document.getElementById("state");
+  const orders=document.getElementById("orders");
+  const me = await DVINART_API.req("/api/auth/me");
+  if(!me){
+    state.innerHTML = '<p>Nu ești autentificat.</p><a class="btn" style="text-decoration:none" href="login.html">Login</a>';
+    return;
+  }
+  state.innerHTML = `<p>Ești logat ca <strong>${me.email}</strong></p>`;
+  try{
+    const list = await DVINART_API.req("/api/account/orders");
+    orders.innerHTML = '<h3>Comenzile mele</h3>' + (list.length? '' : '<p>Nu ai comenzi încă.</p>');
+    const reviewsBox=document.getElementById("reviewsBox");
+    try{
+      const myReviews = await DVINART_API.req("/api/account/reviews");
+      reviewsBox.innerHTML = '<h3 style="margin-top:18px">Review-urile mele</h3>' + (myReviews.length? "" : "<p>Nu ai review-uri încă.</p>");
+      myReviews.forEach(r=>{
+        const div=document.createElement("div");
+        div.className="glass-card";
+        div.style.marginTop="10px";
+        div.innerHTML = `<strong>${r.product_key}</strong> • ${"★".repeat(Number(r.rating||0))}<br><span style="opacity:.9">${r.review_text}</span><br><span style="opacity:.7">${r.is_approved ? "Aprobat" : "În așteptare"}</span>`;
+        reviewsBox.appendChild(div);
+      });
+    }catch(e){ reviewsBox.innerHTML = '<h3 style="margin-top:18px">Review-urile mele</h3><p style="opacity:.9">Nu pot încărca review-urile.</p>'; }
+
+    list.forEach(o=>{
+      const div=document.createElement('div');
+      div.className='glass-card';
+      div.style.marginTop='10px';
+      div.innerHTML = `<strong>#${o.id}</strong> • ${o.status} • ${(o.total_cents/100).toFixed(2)} ${o.currency}<br><span style="opacity:.85">${new Date(o.created_at).toLocaleString()}</span>`;
+      orders.appendChild(div);
+    });
+  }catch(e){
+    orders.innerHTML = '<p style="opacity:.9">Nu pot încărca comenzile.</p>';
+  }
+})();
+logout.onclick = async ()=>{
+  await DVINART_API.req("/api/auth/logout",{method:"POST"});
+  location.href="index.html";
+};
+</script>
+
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/cookie-consent.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/audio.js"></script>
+</body>
+</html>

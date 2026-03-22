@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dvinart - Configurare</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <video autoplay muted loop class="video-bg"><source src="video/background.mp4" type="video/mp4"></video>
+  <div class="overlay"></div>
+
+  
+  <div class="category-bar">
+    <a href="index.html">Acasă</a>
+    <a href="sfinti.html">Sfinți</a>
+    <a href="maica_domnului.html">Maica Domnului</a>
+    <a href="hristos.html">Iisus Hristos</a>
+    <a href="praznice.html">Praznice</a>
+    <a href="scene_biblice.html">Scene Biblice</a>    <a href="cerere_icoana.html">Cerere Icoană</a>
+
+    <a href="Despre.html">Despre</a>
+    <a href="blog.html">Blog</a>
+
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+    
+</div>
+<header>
+        <h1>Dvinart</h1>
+    </header>
+
+  <div class="config-layout">
+    <div class="config-panel">
+      <div class="config-img-wrap">
+        <img id="configImg" src="" alt="Icoana selectată">
+      </div>
+      <div class="config-video-slot">
+        <div class="video-placeholder">
+          <span>Loc pentru filmuleț (îl vei adăuga tu)</span>
+          <small>Ex: video/configurare.mp4 sau embed YouTube</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="config-panel">
+      <h2 id="configTitle" style="margin-top:0; color:#D4AF37;">Configurare</h2>
+      <p style="margin:6px 0 14px;">Model ales: <strong id="displaySaint" style="color:#D4AF37;"></strong></p>
+
+      <div id="techDetails"></div>
+
+      <div id="dynamicFields"></div>
+
+<div class="field">
+        <label for="qty">Cantitate</label>
+        <select id="qty">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+
+      <div class="price-line">
+        <div>Total (estimativ)</div>
+        <strong><span id="computedPrice">0</span></strong>
+      </div>
+
+      <button id="addToCartBtn" class="btn" style="width:100%; margin-top:14px;">Adaugă în coș</button>
+
+      <p style="margin-top:12px; color: rgba(255,255,255,.7); font-size:.9em; line-height:1.35;">
+        Notă: imaginile nu sunt incluse în proiect acum. Vezi fișierul <strong>images_needed.txt</strong> pentru numele exacte
+        ale fișierelor pe care le poți adăuga (ex: <em>images/sfinti/Sf_Andrei.jpg</em>).
+      </p>
+    </div>
+  </div>
+
+  <div class="cart-sidebar">
+    <h3>Coș Comandă</h3>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-total">Total: <span id="cartTotal">0</span> RON</div>
+    <button class="checkout-btn" onclick="checkout()">Finalizare</button>
+  </div>
+
+  <script src="script.js"></script>
+
+<script src="js/api.js"></script>
+<script src="js/audio.js"></script>
+
+<script src="js/currency.js"></script>
+
+<script src="js/i18n.js"></script>
+
+<script src="js/cookie-consent.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/ai-live-preview.js"></script>
+
+<script src="js/reviews.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dvinart - Cerere Icoană Personalizată</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <video autoplay muted loop class="video-bg">
+    <source src="video/background.mp4" type="video/mp4">
+  </video>
+  <div class="overlay"></div>
+
+  <div class="category-bar">
+    <a href="index.html">Acasă</a>
+    <a href="sfinti.html">Sfinți</a>
+    <a href="maica_domnului.html">Maica Domnului</a>
+    <a href="hristos.html">Iisus Hristos</a>
+    <a href="praznice.html">Praznice</a>
+    <a href="scene_biblice.html">Scene Biblice</a>
+    <a href="cerere_icoana.html">Cerere Icoană</a>
+    <a href="Despre.html">Despre</a>
+    <a href="blog.html">Blog</a>
+
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+    
+</div>
+
+  <header>
+    <h1>Dvinart</h1>
+  </header>
+
+  <main class="page">
+    <section class="panel" style="max-width:980px;margin:18px auto 40px;">
+      <h2 style="margin:0 0 10px;">Cerere icoană personalizată</h2>
+      <p style="margin:0 0 18px;color:var(--muted);line-height:1.5;">
+        Încarcă fotografia ta sau lasă un link, alege tehnica, dimensiunea și detaliile. Trimite cererea și îți răspundem cu prețul și timpul de execuție.
+      </p>
+
+      <form id="customRequestForm" class="form-grid">
+        <div class="form-row">
+          <label>Nume</label>
+          <input name="name" required placeholder="Nume și prenume">
+        </div>
+
+        <div class="form-row">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="ex: nume@email.ro">
+        </div>
+
+        <div class="form-row">
+          <label>Telefon</label>
+          <input name="phone" required placeholder="ex: 07xx xxx xxx">
+        </div>
+
+        <div class="form-row">
+          <label>Link către poză (opțional)</label>
+          <input name="link" placeholder="Google Drive / WeTransfer / WhatsApp / etc.">
+        </div>
+
+        <div class="form-row">
+          <label>Încarcă poză (opțional)</label>
+          <input type="file" name="photo" accept="image/*">
+          <small style="color:var(--muted)">Dacă nu ai backend încă, poza se trimite cel mai ușor pe WhatsApp sau ca atașament pe email.</small>
+        </div>
+
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,.12);margin:14px 0 10px;">
+
+        <div id="requestDynamicFields" class="request-dynamic"></div>
+
+<div class="form-row" style="grid-column:1/-1;">
+          <label>Detalii (stil, culori, inscripții, preferințe)</label>
+          <textarea name="details" rows="5" placeholder="Ex: fundal auriu, text română, halo discret, etc."></textarea>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;grid-column:1/-1;margin-top:6px;">
+          <button type="submit" class="btn-gold">Trimite cererea</button>
+          <a class="btn-outline" target="_blank" href="https://wa.me/407XXXXXXXX" rel="noopener">Trimite pe WhatsApp</a>
+          <span style="color:var(--muted);font-size:13px;">(WhatsApp e cel mai rapid pentru poze mari)</span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // Trimitere simplă: încearcă API (dacă există), altfel mailto
+    const form = document.getElementById('customRequestForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+
+      // încercare API (Node) – dacă nu există, cade pe mailto
+      try {
+        const res = await fetch('/api/custom-request', { method: 'POST', body: fd });
+        if (res.ok) {
+          alert('Cererea a fost trimisă cu succes! Vei primi răspuns pe email.');
+          form.reset();
+          return;
+        }
+      } catch (_) {}
+
+      // fallback mailto (fără atașament)
+      const lines = [];
+      for (const [k,v] of fd.entries()) {
+        if (k === "photo") continue;
+        if (v === null || v === undefined || String(v).trim() === "") continue;
+        lines.push(`: `);
+      }
+      const payload = lines.join("
+");
+
+      const subject = encodeURIComponent('Cerere icoană personalizată - Dvinart');
+      const body = encodeURIComponent(payload + '\n\n(Notă: atașează poza în email sau trimite pe WhatsApp.)');
+      window.location.href = 'mailto:contact@dvinart.ro?subject=' + subject + '&body=' + body;
+    });
+  </script>
+
+<script src="js/api.js"></script>
+<script src="js/audio.js"></script>
+
+<script src="js/currency.js"></script>
+
+<script src="js/i18n.js"></script>
+
+<script src="js/cookie-consent.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/ai-live-preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Monede (FX) – Admin</title><link rel="stylesheet" href="../style.css"/>
+<style>
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{border-bottom:1px solid rgba(255,255,255,.10);padding:10px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff}
+.btn2{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.btn2.primary{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.18);font-weight:700}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);font-size:14px}
+.card2{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+</style></head>
+<body>
+<header class="site-title"><h1>Dvinart – Admin</h1></header>
+<nav class="main-nav"><div class="nav-inner"><ul>
+<li><a href="index.html">Dashboard</a></li>
+<li><a href="orders.html">Comenzi</a></li>
+<li><a href="products.html">Produse</a></li>
+<li><a href="reviews.html">Review-uri</a></li>
+<li><a href="blog.html">Blog</a></li>
+<li><a href="config.html">Categorii & Tehnici</a></li>
+<li><a href="fx.html"><strong>Monede (FX)</strong></a></li>
+<li><a href="../index.html">Site</a></li>
+</ul></div></nav>
+
+<main class="container">
+  <h2>Monede – curs (RON per 1 unitate)</h2>
+  <div class="card2">
+    <div class="controls">
+      <input id="cur" placeholder="EUR"/>
+      <input id="rate" placeholder="ex: 4.95"/>
+      <button class="btn2 primary" id="save">Salvează</button>
+      <button class="btn2" id="reload">Reîncarcă</button>
+      <span id="msg" class="pill"></span>
+    </div>
+    <table class="table" id="tbl">
+      <thead><tr><th>Monedă</th><th>RON / 1</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin-auth.js"></script>
+<script>
+const tbody=document.querySelector("#tbl tbody");
+const msg=document.getElementById("msg");
+async function load(){
+  const rows = await DVINART_API.req("/api/admin/fx");
+  tbody.innerHTML="";
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML = `<td><span class="pill">${r.currency}</span></td><td>${Number(r.ron_per_unit).toFixed(4)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+save.onclick = async ()=>{
+  msg.textContent="...";
+  const currency=cur.value.trim().toUpperCase();
+  const ron_per_unit=Number(rate.value.trim());
+  if(!currency||!ron_per_unit) return alert("Completează corect");
+  await DVINART_API.req("/api/admin/fx",{method:"POST",headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({currency, ron_per_unit})});
+  msg.textContent="OK";
+  await load();
+};
+reload.onclick = load;
+load();
+</script>
+</body></html>

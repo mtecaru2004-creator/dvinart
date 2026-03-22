@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dvinart - Ateliere de Pictură Bizantină</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        .intro-section {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 30px;
+            text-align: center;
+            color: white;
+            line-height: 1.8;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .category-card {
+            cursor: pointer;
+            border: 1px solid #D4AF37;
+            background: rgba(0, 0, 0, 0.8);
+            transition: 0.4s;
+            text-align: center;
+            padding-bottom: 15px;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            opacity: 0.8;
+        }
+
+        .category-card h3 {
+            margin-top: 15px;
+            color: #D4AF37;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <video autoplay muted loop class="video-bg">
+        <source src="video/background.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    
+  <div class="category-bar">
+    <a href="index.html">Acasă</a>
+    <a href="sfinti.html">Sfinți</a>
+    <a href="maica_domnului.html">Maica Domnului</a>
+    <a href="hristos.html">Iisus Hristos</a>
+    <a href="praznice.html">Praznice</a>
+    <a href="scene_biblice.html">Scene Biblice</a>    <a href="cerere_icoana.html">Cerere Icoană</a>
+
+    <a href="Despre.html">Despre</a>
+    <a href="blog.html">Blog</a>
+
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+    
+</div>
+<header>
+        <h1>Dvinart</h1>
+    </header>
+
+    <main>
+        <section class="intro-section">
+            <p style="font-style: italic; font-size: 1.3em; color: #D4AF37; margin-bottom: 20px;">
+                „Într-o lume în care putem căuta vorbire despre Dumnezeu nu numai în biserică, ci și prin toate canalele de comunicare, icoana vorbește nu prin cuvinte, ci prin ceea ce reprezintă: iubirea, pacea, lumina și harul lui Dumnezeu.”
+            </p>
+            <p>Aceasta este lucrarea și menirea noastră – să Îl lăsăm pe Dumnezeu să ne vorbească prin ceea ce facem.</p>
+            <p>Deși în acest site icoanele sunt pentru voi, ele sunt cu mult mai mult: neprețuite comori divine prin care Duhul Sfânt își face lucrarea de sfințire a oamenilor care cred în puterea sfinților și a lui Dumnezeu.</p>
+            <p style="font-weight: bold; margin-top: 30px; border-top: 1px solid rgba(212, 175, 55, 0.3); padding-top: 20px;">
+                În cei peste 20 de ani de experiență în pictarea icoanelor, am realizat peste 500 de modele inspirate din arta sacră.
+            </p>
+        </section>
+
+        <div class="category-grid">
+            <div class="category-card" onclick="location.href='hristos.html'">
+                <img src="images/categorii/hristos.jpg" onerror="this.src='images/default.jpg'">
+                <h3>Isus Hristos</h3>
+            </div>
+            <div class="category-card" onclick="location.href='maica_domnului.html'">
+                <img src="images/categorii/maica.jpg" onerror="this.src='images/default.jpg'">
+                <h3>Maica Domnului</h3>
+            </div>
+            <div class="category-card" onclick="location.href='praznice.html'">
+                <img src="images/categorii/praznice.jpg" onerror="this.src='images/default.jpg'">
+                <h3>Praznice Împărătești</h3>
+            </div>
+            <div class="category-card" onclick="location.href='sfinti.html'">
+                <img src="images/categorii/sfinti.jpg" onerror="this.src='images/default.jpg'">
+                <h3>Sfinți</h3>
+            </div>
+            <div class="category-card" onclick="location.href='scene_biblice.html'">
+                <img src="images/categorii/biblice.jpg" onerror="this.src='images/default.jpg'">
+                <h3>Alte scene biblice</h3>
+            </div>
+        </div>
+    
+        <section id="contact" class="contact-section">
+            <div class="contact-card">
+                <h2>Contact</h2>
+                <p style="color: rgba(255,255,255,.85); margin: 6px 0 0;">
+                    Scrie-ne și îți răspundem cât mai repede.
+                </p>
+
+                <div class="contact-grid">
+                    <a class="contact-pill" href="tel:+40700000000">📞 +40 700 000 000</a>
+                    <a class="contact-pill" href="mailto:contact@dvinart.ro">✉️ contact@dvinart.ro</a>
+                    <a class="contact-pill" href="https://wa.me/40700000000" target="_blank" rel="noopener">💬 WhatsApp</a>
+                </div>
+
+                <p style="color: rgba(255,255,255,.65); margin-top: 12px; font-size:.92em;">
+                    (Schimbă tu numărul și emailul cu ale tale.)
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+<script src="js/api.js"></script>
+<script src="js/audio.js"></script>
+
+<script src="js/currency.js"></script>
+
+<script src="js/i18n.js"></script>
+
+<script src="js/cookie-consent.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/ai-live-preview.js"></script>
+</body>
+</html>

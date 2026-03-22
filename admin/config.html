@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin – Categorii & Tehnici</title>
+  <link rel="stylesheet" href="../style.css"/>
+  <style>
+    .admin-wrap{max-width:1200px;margin:0 auto;padding:18px}
+    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .panel{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .row > *{flex:1}
+    .btn2{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+    .btn2.primary{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.18);font-weight:700}
+    .list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+    .item{padding:10px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);display:flex;gap:10px;align-items:center}
+    .item.dragging{opacity:.6}
+    .handle{cursor:grab;user-select:none;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);font-size:14px;white-space:nowrap}
+    .right{margin-left:auto;display:flex;gap:8px}
+    input,select{width:100%;padding:10px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff}
+    small{opacity:.85}
+    .full{grid-column:1/-1}
+    .divider{height:1px;background:rgba(255,255,255,.10);margin:12px 0}
+  </style>
+</head>
+<body>
+  <header class="site-title"><h1>Dvinart – Admin</h1></header>
+
+  <nav class="main-nav">
+    <div class="nav-inner">
+      <ul>
+        <li><a href="index.html">Dashboard</a></li>
+        <li><a href="orders.html">Comenzi</a></li>
+        <li><a href="products.html">Produse</a></li>
+<li><a href="reviews.html">Review-uri</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="config.html"><strong>Categorii & Tehnici</strong></a></li>
+        <li><a href="../index.html">Site</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="admin-wrap">
+    <h2>Categorii & Tehnici (din DB)</h2>
+    <p><small>Drag & drop pentru ordonare. Toggle Active. Editare rapidă RO/EN. Subopțiuni condiționate: <code>parent_value_key</code>.</small></p>
+
+    <div class="admin-grid">
+      <section class="panel">
+        <h3>Categorii</h3>
+
+        <div class="row">
+          <input id="cat-slug" placeholder="slug (ex: sfinti)"/>
+          <input id="cat-ro" placeholder="Nume RO"/>
+          <input id="cat-en" placeholder="Nume EN"/>
+        </div>
+        <div class="row">
+          <button class="btn2 primary" id="cat-add">Adaugă</button>
+          <button class="btn2" id="cat-reload">Reîncarcă</button>
+        </div>
+
+        <div class="divider"></div>
+        <div id="cat-list" class="list"></div>
+      </section>
+
+      <section class="panel">
+        <h3>Tehnici</h3>
+
+        <div class="row">
+          <input id="tech-code" placeholder="code (pictata/printata/mixta)"/>
+          <input id="tech-ro" placeholder="Nume RO"/>
+          <input id="tech-en" placeholder="Nume EN"/>
+        </div>
+        <div class="row">
+          <button class="btn2 primary" id="tech-add">Adaugă</button>
+          <button class="btn2" id="tech-reload">Reîncarcă</button>
+        </div>
+
+        <div class="divider"></div>
+        <div id="tech-list" class="list"></div>
+      </section>
+
+      <section class="panel full">
+        <h3>Pași & Opțiuni pentru tehnică</h3>
+        <div class="row">
+          <select id="tech-select"></select>
+          <button class="btn2" id="steps-reload">Reîncarcă pași</button>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <input id="step-key" placeholder="step_key (ex: support, background, frame, size, giftbox)"/>
+          <input id="step-ro" placeholder="Label RO (ex: Suport)"/>
+          <input id="step-en" placeholder="Label EN (ex: Support)"/>
+          <button class="btn2 primary" id="step-add" style="flex:0 0 auto">Adaugă pas</button>
+        </div>
+
+        <div class="divider"></div>
+        <div id="steps-area"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script>
+    const api = window.DVINART_API;
+
+    function el(tag, attrs={}, children=[]) {
+      const e=document.createElement(tag);
+      Object.entries(attrs).forEach(([k,v])=>{
+        if(k==="class") e.className=v;
+        else if(k==="text") e.textContent=v;
+        else e.setAttribute(k,v);
+      });
+      children.forEach(c=>e.appendChild(c));
+      return e;
+    }
+    async function jsonReq(path, method="GET", body=null){
+      return await api.req(path, {
+        method,
+        headers: body? {"Content-Type":"application/json"} : undefined,
+        body: body? JSON.stringify(body): undefined
+      });
+    }
+
+    function makeSortable(container, onReorder){
+      let dragEl=null;
+      container.addEventListener("dragstart",(e)=>{
+        const item=e.target.closest(".item");
+        if(!item) return;
+        dragEl=item;
+        item.classList.add("dragging");
+        e.dataTransfer.effectAllowed="move";
+      });
+      container.addEventListener("dragend",()=>{
+        container.querySelector(".dragging")?.classList.remove("dragging");
+        dragEl=null;
+        onReorder();
+      });
+      container.addEventListener("dragover",(e)=>{
+        e.preventDefault();
+        const after = getAfter(container, e.clientY);
+        if(!dragEl) return;
+        if(after==null) container.appendChild(dragEl);
+        else container.insertBefore(dragEl, after);
+      });
+      function getAfter(container, y){
+        const items=[...container.querySelectorAll(".item:not(.dragging)")];
+        let closest={offset:Number.NEGATIVE_INFINITY, element:null};
+        for(const it of items){
+          const box=it.getBoundingClientRect();
+          const offset = y - box.top - box.height/2;
+          if(offset<0 && offset>closest.offset) closest={offset, element:it};
+        }
+        return closest.element;
+      }
+    }
+
+    async function loadCategories(){
+      const data = await jsonReq("/api/admin/categories");
+      const list = document.getElementById("cat-list");
+      list.innerHTML="";
+      data.forEach((c)=>{
+        const handle = el("span",{class:"handle",text:"↕"});
+        const slug = el("span",{class:"pill",text:c.slug});
+        const ro = el("input",{value:c.name_ro});
+        const en = el("input",{value:c.name_en});
+        const active = el("input",{type:"checkbox"});
+        active.checked = !!c.is_active;
+
+        const save = el("button",{class:"btn2 primary",text:"Salvează"});
+        save.onclick = async ()=>{
+          await jsonReq(`/api/admin/categories/${c.id}`,"PATCH",{name_ro:ro.value,name_en:en.value,is_active:active.checked});
+          await loadCategories();
+        };
+
+        const item = el("div",{class:"item",draggable:"true","data-id":String(c.id)},[
+          handle, slug,
+          el("div",{},[ro]),
+          el("div",{},[en]),
+          el("label",{class:"pill"},[active, document.createTextNode(" active")]),
+          el("div",{class:"right"},[save])
+        ]);
+        list.appendChild(item);
+      });
+
+      makeSortable(list, async ()=>{
+        const ids=[...list.querySelectorAll(".item")].map((it, idx)=>({id:Number(it.dataset.id), sort_order: idx}));
+        for(const x of ids){ await jsonReq(`/api/admin/categories/${x.id}`,"PATCH",{sort_order:x.sort_order}); }
+      });
+    }
+
+    document.getElementById("cat-add").onclick = async ()=>{
+      const slug=document.getElementById("cat-slug").value.trim();
+      const name_ro=document.getElementById("cat-ro").value.trim();
+      const name_en=document.getElementById("cat-en").value.trim();
+      if(!slug||!name_ro||!name_en) return alert("Completează slug + RO + EN");
+      await jsonReq("/api/admin/categories","POST",{slug,name_ro,name_en,sort_order:999,is_active:true});
+      document.getElementById("cat-slug").value="";
+      document.getElementById("cat-ro").value="";
+      document.getElementById("cat-en").value="";
+      await loadCategories();
+    };
+    document.getElementById("cat-reload").onclick = loadCategories;
+
+    async function loadTechniques(){
+      const data = await jsonReq("/api/admin/techniques");
+      const list = document.getElementById("tech-list");
+      list.innerHTML="";
+      const sel = document.getElementById("tech-select");
+      sel.innerHTML="";
+      data.forEach((t)=>{
+        sel.appendChild(new Option(`${t.name_ro} (${t.code})`, String(t.id)));
+
+        const handle = el("span",{class:"handle",text:"↕"});
+        const code = el("span",{class:"pill",text:t.code});
+        const ro = el("input",{value:t.name_ro});
+        const en = el("input",{value:t.name_en});
+        const active = el("input",{type:"checkbox"});
+        active.checked = !!t.is_active;
+
+        const save = el("button",{class:"btn2 primary",text:"Salvează"});
+        save.onclick = async ()=>{
+          await jsonReq(`/api/admin/techniques/${t.id}`,"PATCH",{name_ro:ro.value,name_en:en.value,is_active:active.checked});
+          await loadTechniques(); await loadSteps();
+        };
+
+        const item = el("div",{class:"item",draggable:"true","data-id":String(t.id)},[
+          handle, code,
+          el("div",{},[ro]),
+          el("div",{},[en]),
+          el("label",{class:"pill"},[active, document.createTextNode(" active")]),
+          el("div",{class:"right"},[save])
+        ]);
+        list.appendChild(item);
+      });
+
+      makeSortable(list, async ()=>{
+        const ids=[...list.querySelectorAll(".item")].map((it, idx)=>({id:Number(it.dataset.id), sort_order: idx}));
+        for(const x of ids){ await jsonReq(`/api/admin/techniques/${x.id}`,"PATCH",{sort_order:x.sort_order}); }
+      });
+    }
+
+    document.getElementById("tech-add").onclick = async ()=>{
+      const code=document.getElementById("tech-code").value.trim();
+      const name_ro=document.getElementById("tech-ro").value.trim();
+      const name_en=document.getElementById("tech-en").value.trim();
+      if(!code||!name_ro||!name_en) return alert("Completează code + RO + EN");
+      await jsonReq("/api/admin/techniques","POST",{code,name_ro,name_en,sort_order:999,is_active:true});
+      document.getElementById("tech-code").value="";
+      document.getElementById("tech-ro").value="";
+      document.getElementById("tech-en").value="";
+      await loadTechniques();
+    };
+    document.getElementById("tech-reload").onclick = loadTechniques;
+
+    async function loadSteps(){
+      const techId = document.getElementById("tech-select").value;
+      if(!techId) return;
+      const steps = await jsonReq(`/api/admin/techniques/${techId}/steps`);
+      const area = document.getElementById("steps-area");
+      area.innerHTML="";
+
+      for(const s of steps){
+        const wrap = el("div",{class:"panel",style:"margin:10px 0"});
+        const head = el("div",{class:"row"},[
+          el("span",{class:"pill",text:s.step_key}),
+          el("input",{value:s.label_ro}),
+          el("input",{value:s.label_en}),
+          el("button",{class:"btn2 primary",text:"Salvează pas"})
+        ]);
+        head.querySelector("button").onclick = async ()=>{
+          await jsonReq(`/api/admin/steps/${s.id}`,"PATCH",{label_ro: head.querySelectorAll("input")[0].value,label_en: head.querySelectorAll("input")[1].value});
+          await loadSteps();
+        };
+
+        const optList = el("div",{class:"list"});
+        const addRow = el("div",{class:"row"},[
+          el("input",{placeholder:"value_key"}),
+          el("input",{placeholder:"Label RO"}),
+          el("input",{placeholder:"Label EN"}),
+          el("input",{placeholder:"parent_value_key (opțional)"}),
+          el("button",{class:"btn2 primary",text:"Adaugă opțiune", style:"flex:0 0 auto"})
+        ]);
+        addRow.querySelector("button").onclick = async ()=>{
+          const [vk, ro, en, pv] = addRow.querySelectorAll("input");
+          if(!vk.value.trim()||!ro.value.trim()||!en.value.trim()) return alert("Completează value_key + RO + EN");
+          await jsonReq(`/api/admin/steps/${s.id}/options`,"POST",{value_key:vk.value.trim(),label_ro:ro.value.trim(),label_en:en.value.trim(),parent_value_key: pv.value.trim()||null,sort_order:999,is_active:true});
+          vk.value=""; ro.value=""; en.value=""; pv.value="";
+          await loadSteps();
+        };
+
+        const options = await jsonReq(`/api/admin/steps/${s.id}/options`);
+        options.forEach((o)=>{
+          const handle = el("span",{class:"handle",text:"↕"});
+          const key = el("span",{class:"pill",text:o.value_key});
+          const ro = el("input",{value:o.label_ro});
+          const en = el("input",{value:o.label_en});
+          const pv = el("input",{value:o.parent_value_key || ""});
+          const active = el("input",{type:"checkbox"});
+          active.checked = !!o.is_active;
+
+          const save = el("button",{class:"btn2 primary",text:"Salvează"});
+          save.onclick = async ()=>{
+            await jsonReq(`/api/admin/options/${o.id}`,"PATCH",{label_ro:ro.value,label_en:en.value,parent_value_key: pv.value.trim()||null,is_active:active.checked});
+            await loadSteps();
+          };
+
+          const item = el("div",{class:"item",draggable:"true","data-id":String(o.id)},[
+            handle, key,
+            el("div",{},[ro]),
+            el("div",{},[en]),
+            el("div",{},[pv]),
+            el("label",{class:"pill"},[active, document.createTextNode(" active")]),
+            el("div",{class:"right"},[save])
+          ]);
+          optList.appendChild(item);
+        });
+
+        makeSortable(optList, async ()=>{
+          const ids=[...optList.querySelectorAll(".item")].map((it, idx)=>({id:Number(it.dataset.id), sort_order: idx}));
+          for(const x of ids){ await jsonReq(`/api/admin/options/${x.id}`,"PATCH",{sort_order:x.sort_order}); }
+        });
+
+        wrap.appendChild(head);
+        wrap.appendChild(el("div",{class:"divider"}));
+        wrap.appendChild(addRow);
+        wrap.appendChild(optList);
+
+        area.appendChild(wrap);
+      }
+    }
+
+    document.getElementById("steps-reload").onclick = loadSteps;
+    document.getElementById("tech-select").onchange = loadSteps;
+
+    document.getElementById("step-add").onclick = async ()=>{
+      const techId = document.getElementById("tech-select").value;
+      const step_key=document.getElementById("step-key").value.trim();
+      const label_ro=document.getElementById("step-ro").value.trim();
+      const label_en=document.getElementById("step-en").value.trim();
+      if(!techId) return alert("Alege tehnica");
+      if(!step_key||!label_ro||!label_en) return alert("Completează step_key + RO + EN");
+      await jsonReq(`/api/admin/techniques/${techId}/steps`,"POST",{step_key,label_ro,label_en,sort_order:999});
+      document.getElementById("step-key").value="";
+      document.getElementById("step-ro").value="";
+      document.getElementById("step-en").value="";
+      await loadSteps();
+    };
+
+    (async ()=>{
+      await loadCategories();
+      await loadTechniques();
+      await loadSteps();
+    })();
+  </script>
+</body>
+</html>

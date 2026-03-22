@@ -1,0 +1,3 @@
+-- Rulează în PostgreSQL
+-- Admin/Products/Orders/Blog/Users sunt create on-demand de server dacă nu există,
+-- dar poți pre-crea aici dacă vrei. (Minimal: nimic.)

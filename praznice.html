@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dvinart - Icoane Sfinte</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Stil pentru bara de căutare */
+        .search-container {
+            text-align: center;
+            margin: 30px auto;
+            max-width: 600px;
+            position: relative;
+            z-index: 10;
+        }
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #D4AF37;
+            color: white;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1em;
+            outline: none;
+            transition: 0.3s;
+        }
+        .search-input:focus {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            background: rgba(20, 20, 20, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <video autoplay muted loop class="video-bg">
+        <source src="video/background.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    
+  <div class="category-bar">
+    <a href="index.html">Acasă</a>
+    <a href="sfinti.html">Sfinți</a>
+    <a href="maica_domnului.html">Maica Domnului</a>
+    <a href="hristos.html">Iisus Hristos</a>
+    <a href="praznice.html">Praznice</a>
+    <a href="scene_biblice.html">Scene Biblice</a>    <a href="cerere_icoana.html">Cerere Icoană</a>
+
+    <a href="Despre.html">Despre</a>
+    <a href="blog.html">Blog</a>
+
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+    
+</div>
+<header>
+        <h1>Dvinart</h1>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="Caută un Sfânt...">
+    </div>
+
+    <div class="products" id="products">
+        </div>
+
+    <div class="cart-sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>Coș Comandă</h3>
+            <button onclick="clearCart()" style="background:none; border:none; color:#666; cursor:pointer; font-size:10px; text-transform: uppercase;">Golește</button>
+        </div>
+        
+        <div id="cartItems" class="cart-items">
+            <p style="color:#666; text-align:center;">Coșul este gol</p>
+        </div>
+
+        <div class="cart-total" style="border-top: 1px solid #D4AF37; margin-top: 15px; padding-top: 15px; font-weight: bold; font-size: 1.2em;">
+            Total: <span id="cartTotal" style="color: #D4AF37;">0</span> RON
+        </div>
+        
+        <button class="checkout-btn" style="width: 100%; margin-top: 20px;" onclick="checkout()">Finalizare Comandă</button>
+    </div>
+
+    <script src="script.js"></script>
+
+<script src="js/api.js"></script>
+
+<script src="js/currency.js"></script>
+
+<script src="js/i18n.js"></script>
+
+<script src="js/cookie-consent.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/ai-live-preview.js"></script>
+
+<script src="js/audio.js"></script>
+</body>
+</html>

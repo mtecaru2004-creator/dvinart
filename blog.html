@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dvinart - Blog</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    .blog-wrap{
+      max-width: 1000px;
+      margin: 26px auto 70px;
+      padding: 0 18px;
+      position:relative;
+      z-index:4;
+    }
+    .blog-hero{
+      background: rgba(0,0,0,.72);
+      border: 1px solid rgba(212,175,55,.35);
+      border-radius: 18px;
+      padding: 22px;
+      text-align:center;
+    }
+    .blog-hero h2{ margin: 0 0 8px; color: #D4AF37; }
+    .blog-hero p{ margin: 0; color: rgba(255,255,255,.78); line-height:1.55; }
+
+    .post-grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .post-card{
+      background: rgba(0,0,0,.72);
+      border: 1px solid rgba(212,175,55,.28);
+      border-radius: 18px;
+      overflow:hidden;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .post-card:hover{ transform: translateY(-3px); border-color: rgba(212,175,55,.6); }
+    .post-thumb{
+      height: 180px;
+      background: rgba(212,175,55,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color: rgba(255,255,255,.7);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      font-size:.95rem;
+      padding: 10px;
+      text-align:center;
+    }
+    .post-body{ padding: 14px 16px 16px; }
+    .post-body h3{ margin:0 0 6px; color:#fff; font-size:1.05rem; }
+    .post-meta{ color: rgba(255,255,255,.62); font-size:.85rem; margin-bottom: 10px; }
+    .post-body p{ margin:0; color: rgba(255,255,255,.78); line-height:1.5; font-size:.95rem; }
+  </style>
+</head>
+<body>
+  <video autoplay muted loop class="video-bg"><source src="video/background.mp4" type="video/mp4"></video>
+  <div class="overlay"></div>
+
+  <div class="category-bar">
+    <a href="index.html">Acasă</a>
+    <a href="sfinti.html">Sfinți</a>
+    <a href="maica_domnului.html">Maica Domnului</a>
+    <a href="hristos.html">Iisus Hristos</a>
+    <a href="praznice.html">Praznice</a>
+    <a href="scene_biblice.html">Scene Biblice</a>    <a href="cerere_icoana.html">Cerere Icoană</a>
+
+    <a href="Despre.html">Despre</a>
+    <a href="blog.html" class="active">Blog</a>
+
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+    
+</div>
+
+  <header>
+        <h1>Dvinart</h1>
+    </header>
+
+  <main class="blog-wrap">
+    <div class="blog-hero">
+      <h2>Blog</h2>
+      <p>Aici poți publica articole: despre icoană, procesul de lucru, materiale, îndrumări și noutăți.</p>
+    </div>
+
+    <div class="post-grid">
+      <article class="post-card">
+        <div class="post-thumb">Copertă articol (opțional)</div>
+        <div class="post-body">
+          <h3>Cum alegi icoana potrivită pentru casă</h3>
+          <div class="post-meta">Exemplu • 16 februarie 2026</div>
+          <p>Un scurt ghid despre alegerea sfântului ocrotitor, dimensiuni și locul potrivit în locuință.</p>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div class="post-thumb">Copertă articol (opțional)</div>
+        <div class="post-body">
+          <h3>Tehnici: pictată, printată, mixtă</h3>
+          <div class="post-meta">Exemplu • 16 februarie 2026</div>
+          <p>Diferențele dintre tehnici, cum se lucrează și la ce să te uiți când personalizezi o icoană.</p>
+        </div>
+      </article>
+
+      <article class="post-card">
+        <div class="post-thumb">Copertă articol (opțional)</div>
+        <div class="post-body">
+          <h3>Îngrijirea icoanelor pe lemn</h3>
+          <div class="post-meta">Exemplu • 16 februarie 2026</div>
+          <p>Recomandări simple pentru protecția suprafeței, evitarea umezelii și păstrarea culorilor.</p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+
+<script src="js/api.js"></script>
+<script src="js/audio.js"></script>
+
+<script src="js/currency.js"></script>
+
+<script src="js/i18n.js"></script>
+
+<script src="js/cookie-consent.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/ai-live-preview.js"></script>
+
+<script src="js/blog-public.js"></script>
+</body>
+</html>

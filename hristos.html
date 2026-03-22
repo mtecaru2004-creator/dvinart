@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Dvinart - Icoane Isus Hristos</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <video autoplay muted loop class="video-bg"><source src="video/background.mp4" type="video/mp4"></video>
+    <div class="overlay"></div>
+
+    
+  <div class="category-bar">
+    <a href="index.html">Acasă</a>
+    <a href="sfinti.html">Sfinți</a>
+    <a href="maica_domnului.html">Maica Domnului</a>
+    <a href="hristos.html">Iisus Hristos</a>
+    <a href="praznice.html">Praznice</a>
+    <a href="scene_biblice.html">Scene Biblice</a>    <a href="cerere_icoana.html">Cerere Icoană</a>
+
+    <a href="Despre.html">Despre</a>
+    <a href="blog.html">Blog</a>
+
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+    
+</div>
+<header>
+        <h1>Dvinart</h1>
+    </header>
+
+    <main>
+        <h2 style="text-align:center; color:#D4AF37; font-family:'Cinzel'; margin-top:50px;">Icoane Isus Hristos</h2>
+        
+        <div class="category-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:20px; padding:40px;">
+            <div class="category-card" onclick="location.href='hristos_arhiereu.html'">
+                <img src="images/categorii/arhiereu.jpg" alt="Mare Arhiereu">
+                <h3>Mare Arhiereu</h3>
+            </div>
+            <div class="category-card" onclick="location.href='hristos_invatator.html'">
+                <img src="images/categorii/invatator.jpg" alt="Invatator">
+                <h3>Învățător</h3>
+            </div>
+            <div class="category-card" onclick="location.href='hristos_pe_tron.html'">
+                <img src="images/categorii/pe_tron.jpg" alt="Pe Tron">
+                <h3>Pe Tron</h3>
+            </div>
+            <div class="category-card" onclick="location.href='hristos_mahrama.html'">
+                <img src="images/categorii/mahrama.jpg" alt="Sf. Mahrama">
+                <h3>Sf. Mahrama</h3>
+            </div>
+        </div>
+    </main>
+
+<script src="js/api.js"></script>
+
+<script src="js/currency.js"></script>
+
+<script src="js/i18n.js"></script>
+
+<script src="js/cookie-consent.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/ai-live-preview.js"></script>
+
+<script src="js/audio.js"></script>
+</body>
+</html>

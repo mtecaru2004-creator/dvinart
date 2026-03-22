@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Dashboard – Admin</title><link rel="stylesheet" href="../style.css"/>
+<style>
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{border-bottom:1px solid rgba(255,255,255,.10);padding:10px;text-align:left;vertical-align:top}
+.table th{opacity:.9}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);font-size:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,select,textarea{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff}
+textarea{min-height:180px;width:100%}
+.btn2{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.btn2.primary{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.18);font-weight:700}
+.card2{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+</style>
+</head>
+<body>
+<header class="site-title"><h1>Dvinart – Admin</h1></header>
+<nav class="main-nav"><div class="nav-inner"><ul>
+<li><a href="index.html">Dashboard</a></li>
+<li><a href="orders.html">Comenzi</a></li>
+<li><a href="products.html">Produse</a></li>
+<li><a href="reviews.html">Review-uri</a></li>
+<li><a href="blog.html">Blog</a></li>
+<li><a href="config.html">Categorii & Tehnici</a></li>
+<li><a href="fx.html">Monede (FX)</a></li>
+<li><a href="../index.html">Site</a></li>
+</ul></div></nav>
+<main class="container">
+<h2>Dashboard</h2>
+
+<div class="card2">
+  <p>Panou admin complet: produse, blog, comenzi, configurare tehnici.</p>
+  <div class="controls">
+    <button class="btn2" id="logout">Logout</button>
+    <span id="me" class="pill"></span>
+  </div>
+</div>
+
+</main>
+<script src="../js/api.js"></script>
+<script src="../js/admin-auth.js"></script>
+<script>
+
+(async ()=>{
+  const me = await window.DVINART_API.req("/api/auth/me");
+  document.getElementById("me").textContent = me?.email ? `Logat: ${me.email}` : "";
+})();
+document.getElementById("logout").onclick = async ()=>{
+  await window.DVINART_API.req("/api/auth/logout",{method:"POST"});
+  location.href="login.html";
+};
+
+</script>
+</body></html>

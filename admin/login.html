@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Admin Login – Dvinart</title>
+  <link rel="stylesheet" href="../style.css"/>
+  <style>
+    .box{max-width:560px;margin:0 auto;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px}
+    label{display:block;margin:10px 0 6px;opacity:.9}
+    input{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff}
+    .row{display:flex;gap:10px;align-items:center;margin-top:12px}
+    .btn2{padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.18);color:#fff;font-weight:700;cursor:pointer}
+    .msg{margin-top:10px;opacity:.95}
+  </style>
+</head>
+<body>
+<header class="site-title"><h1>Dvinart – Admin</h1></header>
+<nav class="main-nav"><div class="nav-inner"><ul>
+  <li><a href="../index.html">Site</a></li>
+</ul></div></nav>
+<main class="container">
+  <h2>Autentificare Admin</h2>
+  <div class="box">
+    <label>Email</label>
+    <input id="email" type="email" placeholder="admin@dvinart.com"/>
+    <label>Parolă</label>
+    <input id="pass" type="password" placeholder="Parolă"/>
+    <div class="row">
+      <button class="btn2" id="login">Intră</button>
+      <span class="msg" id="msg"></span>
+    </div>
+    <p style="opacity:.85;margin-top:10px">
+      Admin-ul se creează din server: <code>node scripts/create-admin.js email parola</code>
+    </p>
+  </div>
+</main>
+<script src="../js/api.js"></script>
+<script>
+const msg = document.getElementById("msg");
+document.getElementById("login").onclick = async ()=>{
+  msg.textContent="...";
+  try{
+    await window.DVINART_API.req("/api/auth/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({email:document.getElementById("email").value, password:document.getElementById("pass").value})
+    });
+    const me = await window.DVINART_API.req("/api/auth/me");
+    if(!me || me.role!=="admin") throw new Error("Nu e cont admin");
+    location.href="index.html";
+  }catch(e){
+    msg.textContent = e.message || "Eroare";
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Dvinart - Despre Noi</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+      <video autoplay muted loop class="video-bg"><source src="video/background.mp4" type="video/mp4"></video>
+  <div class="overlay"></div>
+
+
+  <div class="category-bar">
+    <a href="index.html">Acasă</a>
+    <a href="sfinti.html">Sfinți</a>
+    <a href="maica_domnului.html">Maica Domnului</a>
+    <a href="hristos.html">Iisus Hristos</a>
+    <a href="praznice.html">Praznice</a>
+    <a href="scene_biblice.html">Scene Biblice</a>    <a href="cerere_icoana.html">Cerere Icoană</a>
+
+    <a href="Despre.html">Despre</a>
+    <a href="blog.html">Blog</a>
+
+    <div class="nav-tools">
+      <select id="langSelect" aria-label="Language">
+        <option value="ro">RO</option>
+        <option value="en">EN</option>
+      </select>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="RON">RON</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <a href="cont.html" id="accountLink" data-i18n="nav.account">Cont</a>
+    </div>
+    
+</div>
+<header>
+        <h1>Dvinart</h1>
+    </header>
+
+    <div style="max-width: 800px; margin: 50px auto; padding: 20px; text-align: center; line-height: 1.8;">
+        <h2 style="color:#D4AF37; margin-bottom: 30px;">Povestea Dvinart</h2>
+        
+        <p>Bine ați venit în atelierul nostru, locul unde tradiția bizantină se întâlnește cu măiestria modernă. La <strong>Dvinart</strong>, nu creăm doar simple obiecte, ci ferestre către spiritualitate.</p>
+        
+        <div style="margin: 40px 0;">
+            <img src="images/atelier.jpg" alt="Atelier Dvinart" style="width:100%; border: 1px solid #D4AF37; opacity: 0.8;" onerror="this.style.display='none'">
+        </div>
+
+        <p>Fiecare icoană este realizată cu o atenție deosebită la detalii, respectând canoanele bisericești. De la tehnica mixtă ce îmbină foița de aur cu pictura, până la icoanele pictate manual pe lemn de tei, scopul nostru este să aducem lumină și liniște în casele dumneavoastră.</p>
+        
+        <h3 style="color:#D4AF37; margin-top: 40px;">Valorile Noastre</h3>
+        <ul style="list-style: none; padding: 0; margin-top: 20px;">
+            <li>✨ <strong>Calitate:</strong> Materiale premium care rezistă generații.</li>
+            <li>🙏 <strong>Respect:</strong> Lucrăm cu evlavie și respect pentru sfinți.</li>
+            <li>🎨 <strong>Personalizare:</strong> Fiecare lucrare poate fi adaptată dorinței tale.</li>
+        </ul>
+
+        <div style="margin-top: 50px;">
+            <a href="index.html" class="btn">Înapoi la Magazin</a>
+        </div>
+    </div>
+
+    <div class="cart-sidebar">
+        <h3>Coș Comandă</h3>
+        <div id="cartItems" class="cart-items"></div>
+        <div class="cart-total">Total: <span id="cartTotal">0</span> RON</div>
+        <button class="checkout-btn" onclick="checkout()">Trimite Comanda</button>
+    </div>
+
+    <script src="script.js"></script>
+
+<script src="js/api.js"></script>
+
+<script src="js/currency.js"></script>
+
+<script src="js/i18n.js"></script>
+
+<script src="js/cookie-consent.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/ai-live-preview.js"></script>
+
+<script src="js/audio.js"></script>
+</body>
+</html>
